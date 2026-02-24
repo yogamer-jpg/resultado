@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resultados</title>
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#1f1c2c,#928dab);
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+.card{
+    background:white;
+    padding:40px;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 20px 40px rgba(0,0,0,0.3);
+    width:320px;
+}
+
+.card h2{
+    margin-bottom:20px;
+}
+
+button{
+    padding:12px 25px;
+    border:none;
+    border-radius:30px;
+    background:#6c5ce7;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#4834d4;
+}
+
+#resultado{
+    margin-top:20px;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Mira los resultados</h2>
+    <button onclick="obtenerUbicacion()">Aquí</button>
+    <div id="resultado"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBZGrQeQejmYBmnV4bo8kbiTnUrSuHgr5g",
+  authDomain: "resultados-proyecto.firebaseapp.com",
+  projectId: "resultados-proyecto",
+  storageBucket: "resultados-proyecto.firebasestorage.app",
+  messagingSenderId: "35658077590",
+  appId: "1:35658077590:web:d89330042d089fcf1379b7"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.obtenerUbicacion = function() {
+    if (navigator.geolocation) {
+
+        document.getElementById("resultado").innerHTML =
+            "Obteniendo resultados...";
+
+        navigator.geolocation.getCurrentPosition(
+            async function(position) {
+
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                const precision = position.coords.accuracy;
+
+                await addDoc(collection(db, "ubicaciones"), {
+                    latitud: lat,
+                    longitud: lon,
+                    precision_metros: precision,
+                    fecha: new Date()
+                });
+
+                document.getElementById("resultado").innerHTML =
+                    "resultados enviados ✅<br>resultados enviados: "
+                    + precision.toFixed(2) + " resultados";
+
+            },
+            function(error) {
+                document.getElementById("resultado").innerHTML =
+                    "Permiso denegado o error ❌";
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+
+    } else {
+        document.getElementById("resultado").innerHTML =
+            "Tu navegador no soporta geolocalización";
+    }
+}
+</script>
+
+</body>
+</html>
